@@ -68,7 +68,7 @@ export function complaints(networks, initial) {
       item.append(bar);
       if (s.ip && row.benchmark!==null) {
         const small=document.createElement('small');
-        small.textContent=pct(row.benchmark)+' across all providers in the same area, including '+s.ip;
+        small.textContent=pct(row.benchmark)+' across all providers';
         item.append(small);
       }
       results.append(item);

@@ -8,3 +8,4 @@
 #issue-list li{border-top:1px solid var(--line);padding-top:.5rem}
 #issue-list strong{display:block;font-size:1.35rem}
 .issue-bar{display:block;margin:.3rem 0;height:.55rem;background:linear-gradient(to right,var(--accent) var(--share),var(--tint) var(--share))}
+@media(max-width:400px){.hero{grid-template-columns:minmax(0,1fr)}.receipt{display:block;padding:1.25rem}.receipt strong{display:block;text-align:left}.receipt p{margin-bottom:.5rem}}

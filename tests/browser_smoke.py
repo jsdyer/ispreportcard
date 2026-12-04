@@ -19,6 +19,7 @@ with socketserver.TCPServer(('127.0.0.1',0),Handler) as server:
   page.locator('body').press('Control+Home');(ROOT/'browser-checks').mkdir(exist_ok=True);page.screenshot(path=str(ROOT/'browser-checks/desktop.png'),full_page=True)
   page.set_viewport_size({'width':390,'height':844});page.screenshot(path=str(ROOT/'browser-checks/mobile.png'),full_page=True)
   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), 'Mobile viewport overflow'
+  page.set_viewport_size({"width":320,"height":800})
   page.route('**/ccts-ledger/data/**',lambda route:route.fulfill(status=503))
   page.goto(page.url.split('?')[0].split('#')[0]+'?asn=852#explorer')
   page.locator('#jump').click()
