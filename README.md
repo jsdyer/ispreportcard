@@ -1,12 +1,18 @@
 # ISP Report Card
 
-Compare measured internet capabilities, one indicator at a time. See the dates, samples and routing evidence behind each number.
+Compare seven Canadian internet networks, then explore the most common CCTS internet complaints by provider, province and year.
 
 Open https://coolcode.ca/ispreportcard/
 
 <!-- coolcode:guide -->
-Compare IPv6 capability, DNSSEC validation and RPKI route authorization separately. Open a provider for dated histories, experiment counts and prefix evidence. There is no composite grade.
+Compare IPv6 capability, DNSSEC validation and RPKI route authorization separately. Open a provider for dated histories, experiment counts and prefix evidence. Follow a provider into CCTS Ledger to compare common internet issues by province and reporting year. A retail brand can cover several networks. There is no composite grade.
 <!-- /coolcode:guide -->
+
+The complaints panel reads the public CCTS Ledger index and one annual summary from /ccts-ledger/data/ as it comes into view. Serve that sibling directory from the CCTS Ledger build for a full local preview. Network comparisons still work without it. Provider and place filtering happens locally. The network URL can contain a public ASN and the Ledger link carries the selected public filters. The network CSV contains only network measurements.
+
+Match exact annual workbook labels in web/complaints.mjs and update the reverse links in CCTS Ledger when adding a network. A missing or ambiguous match has no figures. The all-provider benchmark includes the selected brand and providers outside the seven networks. Shares use all matching in-mandate internet issue rows, including topics below the four displayed. Complaint references may cover multiple issues.
+
+[Contains information licensed by CCTS under its data license.](https://www.ccts-cprst.ca/report/annual-report-2024-2025/#:~:text=CCTS%20Data%20Licence)
 
 ## Sources and interpretation
 

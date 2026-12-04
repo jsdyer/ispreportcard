@@ -1,13 +1,15 @@
 {
   "id": "ispreportcard",
   "title": "ISP Report Card",
-  "description": "Compare measured internet capabilities, one indicator at a time. See the dates, samples and routing evidence behind each number.",
+  "description": "Compare seven Canadian internet networks, then explore the most common CCTS internet complaints by provider, province and year.",
   "category": "liminal-tools",
   "tags": [
     "ispreportcard",
     "liminal-tools",
     "public data",
-    "history"
+    "history",
+    "internet providers",
+    "CCTS complaints"
   ],
   "icon": "history",
   "url": "/ispreportcard/",
