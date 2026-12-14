@@ -34,11 +34,33 @@ async function read(file) {
   return response.json();
 }
 
-export function complaints(networks, initial) {
+// Keep a link to the original public comparison, even when it was for another service.
+export function pairLink(d,first,second,params) {
+  if(!first || !second || String(first)===String(second) || String(d.year)!==params.get('iy')) return null;
+  const place=params.get('place') || '', line=params.get('line') ?? 'Internet';
+  const scope=params.get('scope') || 'In-mandate';
+  if(!d.dimensions[2].includes(line) || !['In-mandate','Out-of-mandate'].includes(scope)) return null;
+  const a=summarize(d,first,place),b=summarize(d,second,place);
+  if(!a || !b || a.ip===b.ip) return null;
+  const query=new URLSearchParams({iy:d.year,ip:a.ip,with:b.ip,place,line,scope});
+  return {url:ledger+'?'+query+'#issues',label:[a.ip+' and '+b.ip,place||'All locations',line||'All services',scope,(d.year-1)+'–'+d.year].join(' · ')};
+}
+
+export function complaints(networks, initial, context) {
   const provider=$('brand'), year=$('edition'), place=$('region'), results=$('issue-list');
   const note=$('counts'), more=$('ledger'), credit=$('credit');
   for(const r of networks) provider.add(new Option(r.provider,String(r.asn)));
-  let index, edition, serial=0;
+  let index, edition, serial=0, peer;
+  const back=$('return-pair');
+  function restorePair() {
+    const d=cache.get(context.get('iy'));
+    const pair=d && pairLink(d,context.get('asn'),context.get('peer'),context);
+    back.hidden=!pair || !peer || String(peer.asn)!==context.get('peer');
+    if(!back.hidden) {
+      back.href=pair.url;
+      back.textContent='Return to CCTS Ledger for '+pair.label;
+    }
+  }
   const cache = new Map();
   function clear(message) {
     results.replaceChildren();
@@ -85,7 +107,8 @@ export function complaints(networks, initial) {
       if (String(d.year)!==y || d.attribution!==index.attribution || d.licenseUrl!==index.licenseUrl ||
           !d.licenseUrl.startsWith('https://www.ccts-cprst.ca/')) throw Error('Edition mismatch');
       cache.set(y,d);
-      const old=place.value;
+      const old=token===1 && y===context.get('iy') ? context.get('place') : place.value;
+      restorePair();
       const locations=d.dimensions[1].filter(v=>v && !['NULL','N/A'].includes(v)).sort();
       place.replaceChildren(new Option('All locations',''),...locations.map(v=>new Option(v,v)));
       if (locations.includes(old)) place.value=old;
@@ -105,18 +128,21 @@ export function complaints(networks, initial) {
         if(Number.isInteger(e.year)) year.add(new Option(e.start+' to '+e.end,String(e.year)));
       }
       if (!year.value) throw Error('No editions');
+      if([...year.options].some(o=>o.value===context.get('iy'))) year.value=context.get('iy');
       $('issue-controls').hidden=false;
       await load();
     } catch { clear('Complaint figures are unavailable here. You can still compare the networks above.'); }
   }
   provider.onchange=place.onchange=show;
   year.onchange=load;
-  function select(network) {
+  function select(network,other) {
+    peer=network && String(network.asn)===context.get('asn') ? other : null;
+    restorePair();
     provider.value=network ? String(network.asn) : '';
     show();
   }
   select(initial);
-  if ('IntersectionObserver' in window) {
+  if (!context.get('peer') && 'IntersectionObserver' in window) {
     const observer=new IntersectionObserver(entries=>{
       if(entries.some(e=>e.isIntersecting)){observer.disconnect();start();}
     },{rootMargin:'300px'});

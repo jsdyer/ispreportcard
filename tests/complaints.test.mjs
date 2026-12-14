@@ -30,3 +30,23 @@ test('historical names follow the workbook and ambiguous matches are omitted',()
   old.dimensions[0].push('Rogers/Shaw');
   assert.equal(summarize(old,812,''),null);
 });
+
+import {pairLink} from '../web/complaints.mjs';
+test('a return link needs an exact pair, matching edition and known public filters',()=>{
+  const sample=structuredClone(d);
+  sample.dimensions[0].push('TELUS Communications Inc.');
+  sample.dimensions[2].push('Wireless');
+  const query=new URLSearchParams({iy:2025,place:'British Columbia',line:'Wireless',private:'no'});
+  const url=new URL(pairLink(sample,852,812,query).url);
+  assert.equal(url.searchParams.get('ip'),'TELUS Communications Inc.');
+  assert.equal(url.searchParams.get('with'),'Rogers/Shaw');
+  assert.equal(url.searchParams.get('line'),'Wireless');
+  assert.equal(url.searchParams.has('private'),false);
+  assert.equal(pairLink(sample,852,852,query),null);
+  assert.equal(pairLink(sample,852,577,query),null);
+  for(const key of ['iy','line','place','scope']){
+    const invalid=new URLSearchParams(query);
+    invalid.set(key,'unknown');
+    assert.equal(pairLink(sample,852,812,invalid),null);
+  }
+});

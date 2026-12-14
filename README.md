@@ -5,10 +5,10 @@ Compare seven Canadian internet networks, then explore the most common CCTS inte
 Open https://coolcode.ca/ispreportcard/
 
 <!-- coolcode:guide -->
-Compare IPv6 capability, DNSSEC validation and RPKI route authorization separately. Open a provider for dated histories, experiment counts and prefix evidence. Follow a provider into CCTS Ledger to compare common internet issues by province and reporting year. A retail brand can cover several networks. There is no composite grade.
+Compare IPv6 capability, DNSSEC validation and RPKI route authorization separately. Choose TELUS, then Rogers under Compare with to limit the charts and CSV to two networks. Open a provider for dated histories, experiment counts and prefix evidence. Follow a provider into CCTS Ledger to compare common internet issues by province and reporting year. A retail brand can cover several networks. There is no composite grade.
 <!-- /coolcode:guide -->
 
-The complaints panel reads the public CCTS Ledger index and one annual summary from /ccts-ledger/data/ as it comes into view. Serve that sibling directory from the CCTS Ledger build for a full local preview. Network comparisons still work without it. Provider and place filtering happens locally. The network URL can contain a public ASN and the Ledger link carries the selected public filters. The network CSV contains only network measurements.
+The complaints panel reads the public CCTS Ledger index and one annual summary from /ccts-ledger/data/ as it comes into view, or immediately for a pair linked from CCTS Ledger. Serve that sibling directory from the CCTS Ledger build for a full local preview. Network comparisons still work without it. Provider and place filtering happens locally. [Try a pair from BC](https://coolcode.ca/ispreportcard/?asn=852&peer=812&iy=2025&place=British+Columbia&line=Internet#explorer). The URL can contain two public ASNs. When both match, the return link restores the original Ledger service, year, scope and place. The separate complaints panel always covers in-mandate internet issues, even for links from wireless. The selected reporting year and place apply there when available. Network captures keep their own dates and geography. The network CSV contains only network measurements.
 
 Match exact annual workbook labels in web/complaints.mjs and update the reverse links in CCTS Ledger when adding a network. A missing or ambiguous match has no figures. The all-provider benchmark includes the selected brand and providers outside the seven networks. Shares use all matching in-mandate internet issue rows, including topics below the four displayed. Complaint references may cover multiple issues.
 
@@ -55,3 +55,7 @@ Public GitHub repositories can have scheduled workflows disabled after 60 days o
 
 This is an interim mitigation, not a scheduling guarantee: GitHub does not document active-workflow renewal as a permanent exemption, and scheduled runs can be delayed or dropped. A scheduler on our own Linux server is the planned independent trigger. The guard does not collect data, create dummy commits, or change source/check timestamps; successful collection and published data freshness still need monitoring.
 <!-- /schedule-reliability -->
+
+## Expand or customize
+
+Maintain the provider mappings in web/complaints.mjs together with the exact provider names in CCTS Ledger. For a local preview, build both projects and serve their dist directories as siblings named ispreportcard and ccts-ledger. Run the tests and build above, then install tests/browser-requirements.txt and Chromium with Playwright and run python3 tests/browser_smoke.py. Push reviewed code to main for the Pages deployment. Use the manual collection workflow to refresh measurements separately.
