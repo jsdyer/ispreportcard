@@ -9,3 +9,80 @@
 #issue-list strong{display:block;font-size:1.35rem}
 .issue-bar{display:block;margin:.3rem 0;height:.55rem;background:linear-gradient(to right,var(--accent) var(--share),var(--tint) var(--share))}
 @media(max-width:400px){.hero{grid-template-columns:minmax(0,1fr)}.receipt{display:block;padding:1.25rem}.receipt strong{display:block;text-align:left}.receipt p{margin-bottom:.5rem}}
+
+/* Network selector and instrument scales */
+:root{--paper:#f5f6fc;--ink:#161e46;--muted:#4b5571;--line:#cdd3e7}
+header{min-height:3.6rem}
+.hero{
+ display:block;margin:1rem 0 1.4rem;color:white;
+ background:#252459 url(./router.svg) right 3% center / 29% auto no-repeat;
+ padding:1.5rem 32% 1.5rem 2rem;border-radius:1.25rem;
+}
+.hero .eyebrow{color:#ceff8b;letter-spacing:.1em;margin-bottom:.5rem}
+h1,h2{font-family:inherit;font-weight:800;letter-spacing:-.045em}
+.hero h1{font-size:clamp(2.25rem,4.8vw,4.2rem);margin:0 0 .65rem}
+.hero .intro{color:#e1e5ff;font-size:1.04rem;line-height:1.5}
+h2{font-size:clamp(1.45rem,2.7vw,2rem)}
+button,.controls,.panel,.status,#complaints{border-radius:.75rem}
+.section-head{margin:0 0 .85rem}
+.section-head h2{margin:0}
+#export{font-size:.86rem}
+.actions,#pick{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+#pick{display:contents}
+.actions button{background:white;color:var(--ink);border:1px solid #909bc4;padding:.5rem .85rem;min-height:44px;font-weight:700;font-size:.94rem}
+#pick button::before{content:"";display:inline-block;width:.55rem;height:.55rem;border:1px solid #848ebf;border-radius:50%;margin-right:.48rem}
+#pick button[aria-pressed=true]{color:white;background:#343687;border-color:#343687}
+#pick button[aria-pressed=true]::before{background:#cdff82;border-color:#cdff82}
+.actions button:hover:enabled{background:var(--tint);color:var(--ink);border-color:var(--accent)}
+.actions #clear{border:0;text-decoration:underline;text-underline-offset:.2rem;background:transparent}
+.help{font-size:.92rem;color:var(--muted);margin:.6rem 0 1rem}
+.controls{grid-template-columns:1.35fr 1.15fr 1fr 1fr 1fr;padding:1rem;gap:.75rem;margin-bottom:.875rem}
+.facets{display:contents}
+.facets label{min-width:0}
+select,input{border-color:#9aa6bf;border-radius:.5rem}
+select:disabled{background-color:#f4f5fb}
+.match-line{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;margin-bottom:1rem}
+#results{margin:0;font-weight:650}
+.metrics{margin:1rem 0 1.4rem}
+.metric,.metric:first-child{overflow-wrap:anywhere;padding:.75rem}
+.metric strong{font-variant-numeric:tabular-nums;font-size:clamp(1.1rem,2vw,1.65rem);margin:.25rem 0}
+.panel{border-top:4px solid var(--accent)}
+.panel:nth-child(2){--accent:#117471}
+.panel:nth-child(3){--accent:#893f81}
+button.bar{
+ width:100%;grid-template-columns:minmax(0,1fr) auto;background:transparent;
+ border:0;margin:0;text-align:left;color:var(--ink);border-radius:.4rem;
+ gap:.25rem .5rem;padding:.55rem .4rem
+}
+button.bar:hover:enabled,button.bar:focus-visible{background:#f0f2ff}
+.bar-label{overflow:visible;white-space:normal;overflow-wrap:anywhere;font-weight:600}
+.bar-value{font-variant-numeric:tabular-nums;font-weight:750}
+.bar-track{grid-row:2;grid-column:1/-1;background:#e9ecf5}
+.bar-track,.bar-fill{display:block;height:.55rem;border-radius:.5rem}
+.history .receipt{box-shadow:none;transform:none;padding:1rem;border-radius:.75rem}
+.history .receipt strong{font:700 1.45rem/1.3 system-ui;margin:.4rem 0}
+@media(max-width:1020px){
+ .controls{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .controls>label{grid-column:span 3}
+ .facets label{grid-column:span 2}
+}
+@media(max-width:760px){
+ header{padding-block:.5rem;gap:.8rem;flex-wrap:wrap}
+ header .brand{font-size:1.14rem}
+ header nav{font-size:.77rem;gap:.75rem}
+ header nav a{white-space:nowrap}
+ .hero{margin:.6rem 0 1rem;padding:1rem;background-size:min(25%,7rem) auto;background-position:right .65rem top .6rem}
+ .hero .eyebrow{max-width:68%;min-height:2.3rem;display:flex;align-items:center}
+ .hero .eyebrow{font-size:.68rem}
+ .hero h1{font-size:clamp(1.6rem,7.5vw,2.55rem);margin-bottom:.45rem}
+ .hero .intro{font-size:1rem}
+ .section-head{gap:.6rem}
+ .actions button{font-size:.86rem;padding:.48rem .65rem}
+ .controls{grid-template-columns:repeat(2,minmax(0,1fr));padding:.8rem}
+ .controls>label,.facets label:last-child:only-child{grid-column:1/-1}
+ .facets label{grid-column:span 1}
+ .controls select,input{font-size:1rem;font-weight:450}
+ .metric,.metric:first-child{padding:.65rem}
+ .panel{padding:1rem}
+}
+@media(max-width:420px){.facets label{grid-column:1/-1}}

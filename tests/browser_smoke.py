@@ -10,6 +10,18 @@ with socketserver.TCPServer(('127.0.0.1',0),Handler) as server:
  with sync_playwright() as p:
   browser=p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"));page=browser.new_page(viewport={'width':1280,'height':900});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
   page.goto(f'http://127.0.0.1:{server.server_address[1]}/');page.locator('#rows tr').first.wait_for(timeout=60000)
+  pick = page.locator('#pick button')
+  pick.filter(has_text='TELUS').click()
+  pick.filter(has_text='Rogers').click()
+  assert 'asn=852' in page.url and 'peer=812' in page.url
+  assert page.locator('#rows tr').count() == 2
+  page.locator('button.bar').first.click()
+  assert page.locator('#detail').is_visible()
+  pick.filter(has_text='TELUS').click()
+  assert not page.locator('#detail').is_visible()
+  assert 'asn=812' in page.url and 'peer=' not in page.url
+  page.locator('#clear').click()
+  assert 'asn=' not in page.url
   page.locator('#query').fill('zzzz_no_such_record_5938');assert page.locator('#rows tr').count()==0;assert page.locator('#empty').is_visible()
   page.locator('#query').fill('');page.locator('#rows tr button').first.click();assert page.locator('#detail').is_visible()
   with page.expect_download() as download:page.locator('#export').click()

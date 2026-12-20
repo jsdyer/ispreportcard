@@ -19,7 +19,7 @@ function follow() {
 }
 import config from './config.mjs';
 import {filterRows,counts,csv,textValue,format} from './shared.mjs';
-import {analyse,present} from './model.mjs';
+import {analyse,present,toggleProvider} from './model.mjs?v=pair3';
 const $=id=>document.getElementById(id),el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const link=(label,url)=>{const a=el('a',label);if(/^https:\/\//.test(url)||/^\.\//.test(url))a.href=url;return a;};
 let current,data,history=[],visible=[],page=0,loadVersion=0;const size=40;const state={q:'',facets:{},min:'',max:'',days:'30'};
@@ -38,15 +38,70 @@ function makeControls(){
  $('facets').append(label);
 }
 for(const x of config.controls||[]){const label=el('label',x.label),input=el(x.options?'select':'input');input.id='control-'+x.key;if(x.options){for(const o of x.options)input.append(new Option(o.label,o.value));}else{input.type=x.type||'number';input.min='0';input.placeholder=x.placeholder||'No limit';}input.value=x.default??'';state[x.key]=input.value;input.addEventListener('input',async()=>{state[x.key]=input.value;page=0;if(x.key==='province'||x.key==='version'){state.facets={...(config.defaults||{})};await reloadSelection();}else render();});label.append(input);$('extra-controls').append(label);}
+
+function choose(providers) {
+  // A direct pick starts a fresh name search. Keep the capture and window.
+  $('query').value = state.q = '';
+  state.facets.provider = providers[0] || '';
+  state.peer = providers[1] || '';
+  $('filter-provider').value = state.facets.provider;
+  follow();
+  page = 0;
+  render();
+}
+$('clear').onclick = () => choose([]);
+function updateChoices() {
+  const selected = [state.facets.provider, state.peer].filter(Boolean);
+  const choices = data.records.map(({provider, asn}) => {
+    const b = el('button', provider);
+    b.type = 'button';
+    b.title = 'AS' + asn;
+    b.setAttribute('aria-pressed', String(selected.includes(provider)));
+    b.onclick = () => {
+      choose(toggleProvider(selected, provider));
+      Array.from($('pick').children).find(item => item.textContent === provider)?.focus({preventScroll:true});
+    };
+    return b;
+  });
+  $('pick').replaceChildren(...choices);
+  $('chooser').textContent = selected.length === 2
+    ? 'Choose another network to replace the second, or select either again to remove it.'
+    : 'Select one or two networks. Choosing a name clears the text search.';
+  $('clear').disabled = !selected.length && !state.q;
+}
 function panel(spec){const section=el('section',undefined,'panel');section.append(el('h3',spec.title));if(spec.note)section.append(el('p',spec.note));const items=spec.items||[];
  if(spec.type==='heatmap'){const wrap=el('div',undefined,'heat-scroll'),grid=el('div',undefined,'heatmap');grid.append(el('span',''));for(let h=0;h<24;h++)grid.append(el('span',String(h),'axis'));for(let d=0;d<7;d++){grid.append(el('span',['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][d],'axis'));for(let h=0;h<24;h++){const item=items.find(x=>x.weekday===d&&x.hour===h);const cell=el('div',item?.value==null?'·':Math.round(item.value),'heatcell');cell.style.background=item?.value==null?'#e9eef0':`hsl(188 50% ${Math.max(30,95-Math.min(item.value,90)*.65)}%)`;cell.style.color=item?.value>50?'white':'#142b35';cell.title=item?.detail||'No usable reports';grid.append(cell);}}wrap.append(grid);section.append(wrap);
  }else if(spec.type==='line'){
  const points=items.filter(x=>Number.isFinite(x.value));if(points.length){const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 700 180');svg.setAttribute('role','img');svg.setAttribute('aria-label',spec.title);svg.setAttribute('class','spark');let lo=Math.min(...points.map(p=>p.value)),hi=Math.max(...points.map(p=>p.value));if(lo===hi)hi=lo+1;const poly=document.createElementNS(ns,'polyline');poly.setAttribute('points',points.map((p,i)=>`${20+i/Math.max(1,points.length-1)*660},${145-(p.value-lo)/(hi-lo)*125}`).join(' '));poly.setAttribute('fill','none');poly.setAttribute('stroke',config.accent);poly.setAttribute('stroke-width','2');svg.append(poly);section.append(svg,el('p',`${points[0].label} to ${points.at(-1).label} · range ${format(lo)}–${format(hi)} ${spec.unit||''}`));const detail=el('details');detail.append(el('summary','Read chart values'));const list=el('ul');for(const p of points)list.append(el('li',`${p.label}: ${format(p.value)} ${spec.unit||''}`));detail.append(list);section.append(detail);}
- }else {const top=items.slice(0,12),max=Math.max(...top.map(x=>x.value),1);for(const p of top){const row=el('div',undefined,'bar'),name=el('span',p.label,'bar-label');name.title=p.label;const track=el('div',undefined,'bar-track'),fill=el('div',undefined,'bar-fill');fill.style.width=Math.max(0,p.value/max*100)+'%';track.append(fill);row.append(name,track,el('span',format(p.value)+(spec.unit||''),'bar-value'));section.append(row);}if(!top.length)section.append(el('p','No comparable records in this selection.'));}
+ } else {
+   for (const p of items) {
+     const record = visible.find(r => r.provider + ' · AS' + r.asn === p.label);
+     const row = el('button', undefined, 'bar');
+     row.type = 'button';
+     const track = el('span', undefined, 'bar-track');
+     const fill = el('span', undefined, 'bar-fill');
+     fill.style.width = p.value + '%';
+     track.append(fill);
+     row.append(el('span', p.label, 'bar-label'), track, el('span', format(p.value) + (spec.unit || ''), 'bar-value'));
+     if (record) {
+       row.onclick = () => {
+         detail(record);
+         $('detail').tabIndex = -1;
+         $('detail').focus({preventScroll:true});
+         $('detail').scrollIntoView({block:'start'});
+       };
+     } else row.disabled = true;
+     section.append(row);
+   }
+   if (!items.length) section.append(el('p','No comparable records in this selection.'));
+ }
  return section;
 }
 function detail(r){$('detail').hidden=false;$('detail').replaceChildren(el('h3',textValue(r[config.columns[0].key])));const dl=el('dl');for(const [k,v] of Object.entries(r)){if(k.startsWith('_')||v===null)continue;dl.append(el('dt',config.labels?.[k]||k.replaceAll('_',' ')));const dd=el('dd');if(k.includes('url')||k==='source'){dd.append(link('Open original source',String(v)));}else dd.textContent=typeof v==='object'&&!Array.isArray(v)?JSON.stringify(v,null,2):Array.isArray(v)&&typeof v[0]==='object'?JSON.stringify(v,null,2):textValue(v);dl.append(dd);}$('detail').append(dl);if(config.id==='contractpatterns'&&r.group_key){const linked=data.records.filter(x=>x.group_key===r.group_key).sort((a,b)=>(a.reporting_quarter||a.date).localeCompare(b.reporting_quarter||b.date));$('detail').append(el('h3','Potentially related disclosures'),el('p',r.link_status+' · reporting quarter does not necessarily date amendment approval.'));const table=el('table'),head=el('tr');for(const t of ['Reference','Type','Reporting quarter','Original value','Incremental amendment','Reported total'])head.append(el('th',t));table.append(head);for(const x of linked){const tr=el('tr');for(const k of ['reference','kind','reporting_quarter','original_value','amendment_value','reported_contract_value'])tr.append(el('td',textValue(x[k])));table.append(tr);}const wrap=el('div',undefined,'table-wrap');wrap.append(table);$('detail').append(wrap);}$('detail').scrollIntoView({behavior:'smooth',block:'nearest'});}
 function render(){
+ if (!data) return;
+ updateChoices();
+ $('detail').hidden = true;
  const selection=state.peer ? data.records.filter(r=>[state.facets.provider,state.peer].includes(r.provider)) : data.records;
  const filtered=filterRows(selection,state.peer ? {...state,facets:{}} : state);visible=present?present(filtered,state,data):filtered;const output=analyse(filtered,state,data);$('metrics').replaceChildren(...output.metrics.map(m=>{const a=el('article',undefined,'metric');a.append(el('span',m.label),el('strong',format(m.value)),el('small',m.note||''));return a;}));$('analysis').replaceChildren(...output.panels.map(panel));
  $('results').textContent=`${visible.length.toLocaleString()} displayed records · ${filtered.length.toLocaleString()} source records in this selection`;$('head').replaceChildren();const tr=el('tr');for(const c of config.columns)tr.append(el('th',c.label));$('head').append(tr);$('rows').replaceChildren();page=Math.max(0,Math.min(page,Math.ceil(visible.length/size)-1));for(const r of visible.slice(page*size,(page+1)*size)){const row=el('tr');config.columns.forEach((c,i)=>{const td=el('td');if(i===0){const b=el('button',textValue(r[c.key]));b.addEventListener('click',()=>detail(r));const complaintsLink=el('a','Complaints');

@@ -1,6 +1,6 @@
 export default {
   "title": "ISP Report Card",
-  "intro": "Compare seven Canadian internet networks, then explore the most common CCTS internet complaints by provider, province and year.",
+  "intro": "Compare seven Canadian networks. Explore CCTS internet complaints by provider, province and year.",
   "eyebrow": "CANADIAN NETWORKS / MEASURED INDICATORS",
   "accent": "#495bb4",
   "tint": "#e9ecfb",
@@ -11,7 +11,7 @@ export default {
     "ASNs are technical boundaries, not whole corporate brands. Regional subsidiaries and mobile networks may use other ASNs. No unexplained overall grade is calculated."
   ],
   "id": "ispreportcard",
-  "explorer-title": "Compare network measurements",
+  "explorer-title": "Choose up to two networks",
   "cadence": "Weekly automated collection. Source dates and capture dates are shown separately.",
   "facets": [
     {

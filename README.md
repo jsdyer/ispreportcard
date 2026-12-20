@@ -59,3 +59,5 @@ This is an interim mitigation, not a scheduling guarantee: GitHub does not docum
 ## Expand or customize
 
 Maintain the provider mappings in web/complaints.mjs together with the exact provider names in CCTS Ledger. For a local preview, build both projects and serve their dist directories as siblings named ispreportcard and ccts-ledger. Run the tests and build above, then install tests/browser-requirements.txt and Chromium with Playwright and run python3 tests/browser_smoke.py. Push reviewed code to main for the Pages deployment. Use the manual collection workflow to refresh measurements separately.
+
+Use the network buttons to pick a provider and a peer. A third choice replaces the peer. Select either again to remove it. The comparison uses the existing `asn` and `peer` links. Choosing a network clears the search text and keeps the selected capture and measurement window. Select a percentage bar to inspect its source record. All three indicators have a fixed 0–100% scale.
